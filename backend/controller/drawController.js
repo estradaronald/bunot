@@ -28,6 +28,22 @@ function makeDerangement(participants) {
   return participants.map(giver => ({ giver: giver._id, recipient: assignments.get(giver._id.toString()) }));
 }
 
+function normalizeWishlistEntry(entry) {
+  if (typeof entry === 'string') return { item: entry, linkTitle: '', link: '' };
+  if (!entry || typeof entry !== 'object') return null;
+  const item = String(entry.item || '').trim();
+  if (!item) return null;
+  return {
+    item,
+    linkTitle: String(entry.linkTitle || '').trim(),
+    link: String(entry.link || '').trim()
+  };
+}
+
+function normalizeWishlist(entries) {
+  return (Array.isArray(entries) ? entries : []).map(normalizeWishlistEntry).filter(Boolean);
+}
+
 exports.getMyDraw = async (req, res, next) => {
   try {
     // Do not reveal a pre-reserved assignment before this participant draws.
@@ -35,7 +51,7 @@ exports.getMyDraw = async (req, res, next) => {
       .populate('recipient', 'name wishlist');
     res.json({
       drawn: Boolean(draw),
-      recipient: draw ? { name: draw.recipient.name, wishlist: draw.recipient.wishlist || [] } : null
+      recipient: draw ? { name: draw.recipient.name, wishlist: normalizeWishlist(draw.recipient.wishlist) } : null
     });
   } catch (error) { next(error); }
 };
@@ -43,18 +59,35 @@ exports.getMyDraw = async (req, res, next) => {
 exports.getMyWishlist = async (req, res, next) => {
   try {
     const participant = await Participant.findById(req.participant._id).select('wishlist');
-    res.json({ wishlist: participant?.wishlist || [] });
+    res.json({ wishlist: normalizeWishlist(participant?.wishlist) });
   } catch (error) { next(error); }
 };
 
 exports.updateMyWishlist = async (req, res, next) => {
   try {
     const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
-    const items = rawItems.map(item => String(item).trim()).filter(Boolean);
+    const items = rawItems.map(normalizeWishlistEntry).filter(Boolean);
     if (items.length > 10) return res.status(400).json({ message: 'You can add up to 10 wishlist items.' });
-    if (items.some(item => item.length > 120)) return res.status(400).json({ message: 'Each wishlist item must be 120 characters or fewer.' });
-    const participant = await Participant.findByIdAndUpdate(req.participant._id, { $set: { wishlist: [...new Set(items)] } }, { new: true }).select('wishlist');
-    res.json({ message: 'Wishlist saved.', wishlist: participant.wishlist });
+    if (items.some(item => item.item.length > 120 || item.linkTitle.length > 80 || item.link.length > 500)) {
+      return res.status(400).json({ message: 'Please shorten a wishlist item, link title, or URL.' });
+    }
+    for (const item of items) {
+      if (item.link) {
+        try {
+          const parsed = new URL(item.link);
+          if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('invalid protocol');
+        } catch {
+          return res.status(400).json({ message: 'Please enter a valid http or https link.' });
+        }
+      }
+      if (item.link && !item.linkTitle) item.linkTitle = 'View link';
+    }
+    const participant = await Participant.findByIdAndUpdate(
+      req.participant._id,
+      { $set: { wishlist: items } },
+      { new: true, runValidators: true }
+    ).select('wishlist');
+    res.json({ message: 'Wishlist saved.', wishlist: normalizeWishlist(participant?.wishlist) });
   } catch (error) { next(error); }
 };
 
@@ -68,7 +101,7 @@ exports.draw = async (req, res, next) => {
       }).populate('recipient', 'name wishlist').session(session);
 
       if (alreadyRevealed) {
-        result = { drawn: true, recipient: { name: alreadyRevealed.recipient.name, wishlist: alreadyRevealed.recipient.wishlist || [] } };
+        result = { drawn: true, recipient: { name: alreadyRevealed.recipient.name, wishlist: normalizeWishlist(alreadyRevealed.recipient.wishlist) } };
         return;
       }
 
@@ -97,11 +130,11 @@ exports.draw = async (req, res, next) => {
         const refreshed = await Draw.findOne({ giver: req.participant._id }).populate('recipient', 'name wishlist').session(session);
         if (!refreshed) throw new Error('Your assignment could not be found. Please contact the organizer.');
         if (!refreshed.drawnAt) throw new Error('Your draw is being processed. Please try again.');
-        result = { drawn: true, recipient: { name: refreshed.recipient.name, wishlist: refreshed.recipient.wishlist || [] } };
+        result = { drawn: true, recipient: { name: refreshed.recipient.name, wishlist: normalizeWishlist(refreshed.recipient.wishlist) } };
         return;
       }
 
-      result = { drawn: true, recipient: { name: ownDraw.recipient.name, wishlist: ownDraw.recipient.wishlist || [] } };
+      result = { drawn: true, recipient: { name: ownDraw.recipient.name, wishlist: normalizeWishlist(ownDraw.recipient.wishlist) } };
     });
     res.json(result);
   } catch (error) {
