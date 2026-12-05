@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Your Gift Draw</title><link rel="stylesheet" href="/css/dashboard.css"></head>
+<body><header class="topbar"><a class="wordmark" href="/dashboard"><span>✦</span> little surprises</a><div class="user-area"><span id="userName">Participant</span><button id="logoutButton" class="logout">Log out ↗</button></div></header>
+<main class="dashboard"><div class="season-label">✧ &nbsp; EXCHANGE GIFT 2026 &nbsp; ✧</div><h1 id="greeting">The magic<br><em>starts here.</em></h1><p class="intro" id="intro">Ready to find out who you're giving a gift to?</p>
+<section class="draw-card" id="drawCard"><div class="card-sparkle">✦</div><div class="gift-icon">🎁</div><p class="card-kicker">YOUR SECRET ASSIGNMENT</p><h2 id="cardTitle">A surprise is waiting.</h2><p id="cardDescription">When you're ready, draw one name. Your result will stay private.</p><button id="drawButton">BUNOT <span>✧</span></button><p class="small-note">One draw only · No take-backs · Keep it secret</p></section>
+<section class="wishlist-card" aria-labelledby="wishlistHeading">
+  <div class="wishlist-heading"><span class="wishlist-icon">♡</span><div><p class="card-kicker">A LITTLE GIFT INSPIRATION</p><h2 id="wishlistHeading">My wishlist</h2></div></div>
+  <p class="wishlist-help">Add a few ideas to help the person who gets your name choose a gift.</p>
+  <textarea id="wishlistInput" rows="5" maxlength="1200" placeholder="One wish per line&#10;Example: A cozy blanket"></textarea>
+  <div class="wishlist-actions"><span id="wishlistCount">0 / 10 wishes</span><button id="saveWishlistButton" type="button">SAVE WISHLIST</button></div>
+  <p id="wishlistStatus" class="wishlist-status" aria-live="polite"></p>
+</section>
+<section class="recipient-wishlist" id="recipientWishlist" hidden>
+  <p class="card-kicker">A HELPFUL HINT</p><h2>Their wishlist</h2>
+  <p class="wishlist-help">A few ideas shared by the person you're giving a gift to.</p>
+  <ul id="recipientWishlistItems"></ul>
+</section>
+<p class="reminder">A thoughtful gift makes the season brighter. <span>Keep the surprise alive. ♡</span></p></main><footer>MADE FOR A LITTLE HOLIDAY MAGIC</footer><script src="/js/dashboard.js"></script></body></html>
