@@ -6,7 +6,16 @@
 <section class="wishlist-card" aria-labelledby="wishlistHeading">
   <div class="wishlist-heading"><span class="wishlist-icon">♡</span><div><p class="card-kicker">A LITTLE GIFT INSPIRATION</p><h2 id="wishlistHeading">My wishlist</h2></div></div>
   <p class="wishlist-help">Add a few ideas to help the person who gets your name choose a gift.</p>
-  <textarea id="wishlistInput" rows="5" maxlength="1200" placeholder="One wish per line&#10;Example: A cozy blanket"></textarea>
+  <div class="wishlist-entry-form">
+    <label for="wishItemInput">Gift idea <span>*</span></label>
+    <input id="wishItemInput" type="text" maxlength="120" placeholder="A cozy blanket" autocomplete="off">
+    <div class="wishlist-link-fields">
+      <div><label for="wishLinkTitleInput">Link title <small>(optional)</small></label><input id="wishLinkTitleInput" type="text" maxlength="80" placeholder="Shopee - Beige blanket" autocomplete="off"></div>
+      <div><label for="wishLinkInput">Product or website link <small>(optional)</small></label><input id="wishLinkInput" type="url" maxlength="500" placeholder="https://..."></div>
+    </div>
+    <button id="addWishlistItemButton" class="add-wishlist-button" type="button">＋ &nbsp; ADD TO WISHLIST</button>
+  </div>
+  <ul id="myWishlistItems" class="my-wishlist-items" aria-label="Your wishlist items"></ul>
   <div class="wishlist-actions"><span id="wishlistCount">0 / 10 wishes</span><button id="saveWishlistButton" type="button">SAVE WISHLIST</button></div>
   <p id="wishlistStatus" class="wishlist-status" aria-live="polite"></p>
 </section>
