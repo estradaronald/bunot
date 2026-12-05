@@ -17,6 +17,10 @@
       "dest": "/api/[...path].js"
     },
     {
+      "src": "/dashboard/?",
+      "dest": "/frontend/html/dashboard.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "/frontend/$1"
     }
