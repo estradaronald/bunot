@@ -1,7 +1,24 @@
+
 {
   "version": 2,
-  "outputDirectory": "frontend",
-  "rewrites": [
-    { "source": "/dashboard", "destination": "/html/dashboard.html" }
+  "builds": [
+    {
+      "src": "api/[...path].js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "frontend/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/[...path].js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/$1"
+    }
   ]
 }
